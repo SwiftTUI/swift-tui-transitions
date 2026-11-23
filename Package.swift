@@ -1,0 +1,25 @@
+// swift-tools-version: 6.4
+import PackageDescription
+
+let package = Package(
+  name: "swift-tui-transitions",
+  platforms: [.macOS(.v15), .iOS(.v18)],
+  products: [
+    .library(name: "SwiftTUITransitions", targets: ["SwiftTUITransitions"]),
+    .executable(name: "transition-gallery", targets: ["TransitionGallery"]),
+  ],
+  dependencies: [
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", from: "0.24.0")
+  ],
+  targets: [
+    .target(
+      name: "SwiftTUITransitions",
+      dependencies: [.product(name: "SwiftTUIViews", package: "swift-tui")]),
+    .executableTarget(
+      name: "TransitionGallery",
+      dependencies: ["SwiftTUITransitions", .product(name: "SwiftTUI", package: "swift-tui")]),
+    .testTarget(
+      name: "SwiftTUITransitionsTests",
+      dependencies: ["SwiftTUITransitions", .product(name: "SwiftTUI", package: "swift-tui")]),
+  ]
+)

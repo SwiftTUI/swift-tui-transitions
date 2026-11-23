@@ -13,9 +13,7 @@ struct GalleryApp: App {
 
   var body: some Scene {
     WindowGroup {
-      GeometryReader { proxy in
-        GalleryScreen(initial: effect, width: max(1, min(54, proxy.size.width - 2)))
-      }
+      GalleryScreen(initial: effect)
     }
     .exitOnKeys([KeyPress(.character("q")), KeyPress(.character("c"), modifiers: .ctrl)])
   }
@@ -26,16 +24,17 @@ private let aqua = Color(red: 0.46, green: 0.88, blue: 0.79)
 private let ivory = Color(red: 0.93, green: 0.94, blue: 0.90)
 private let navy = Color(red: 0.10, green: 0.16, blue: 0.21)
 
-private struct GalleryScreen: View {
+struct GalleryScreen: View {
   @State private var effect: GalleryEffect
   @State private var shown = false
   @FocusState private var focused: Bool
 
   private let animation = Animation.linear(duration: .milliseconds(1050))
-  let width: Int
+  // A GeometryReader around the conditional can skip the intermediate modifier bodies.
+  @Environment(\.terminalSize) private var terminalSize
+  private var width: Int { max(1, min(54, terminalSize.width - 2)) }
 
-  init(initial: GalleryEffect, width: Int) {
-    self.width = width
+  init(initial: GalleryEffect) {
     _effect = State(initialValue: initial)
   }
 

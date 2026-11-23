@@ -20,6 +20,10 @@ let package = Package(
       dependencies: ["SwiftTUITransitions", .product(name: "SwiftTUI", package: "swift-tui")]),
     .testTarget(
       name: "SwiftTUITransitionsTests",
-      dependencies: ["SwiftTUITransitions", .product(name: "SwiftTUI", package: "swift-tui")]),
+      dependencies: [
+        "SwiftTUITransitions", "TransitionGallery",
+        .product(name: "SwiftTUI", package: "swift-tui"),
+        .product(name: "SwiftTUITestSupport", package: "swift-tui"),
+      ]),
   ]
 )

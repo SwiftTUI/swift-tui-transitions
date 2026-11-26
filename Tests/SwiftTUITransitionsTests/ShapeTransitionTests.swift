@@ -3,8 +3,8 @@ import SwiftTUITransitions
 import Testing
 
 private enum Sample: CaseIterable {
-  case crtPower, clockWipe, pagePeel, zipper, checkerBloom, serpentineWipe, inkSpill, marqueeTrace,
-    paperFeed, cornerDock
+  case crtPower, clockWipe, pagePeel, zipper, checker, serpentineWipe, inkSpill, marqueeTrace,
+    paperFeed, cornerDock, genie, suck
 
   @MainActor var transition: AnyTransition {
     switch self {
@@ -12,12 +12,14 @@ private enum Sample: CaseIterable {
     case .clockWipe: AnyTransition(.clockWipe)
     case .pagePeel: AnyTransition(.pagePeel)
     case .zipper: AnyTransition(.zipper)
-    case .checkerBloom: AnyTransition(.checkerBloom)
+    case .checker: AnyTransition(.checker)
     case .serpentineWipe: AnyTransition(.serpentineWipe)
     case .inkSpill: AnyTransition(.inkSpill)
     case .marqueeTrace: AnyTransition(.marqueeTrace)
     case .paperFeed: AnyTransition(.paperFeed)
     case .cornerDock: AnyTransition(.cornerDock)
+    case .genie: AnyTransition(.genie)
+    case .suck: AnyTransition(.suck)
     }
   }
 }
@@ -83,9 +85,9 @@ private final class Stage {
   }
 }
 
-@Suite("Transitions applied to a conditional panel")
+@Suite("Shape and motion transitions applied to a conditional panel")
 @MainActor
-struct TransitionTests {
+struct ShapeTransitionTests {
   @Test("Insertion and removal retrace the same frames", arguments: Sample.allCases)
   fileprivate func roundTrip(_ sample: Sample) {
     let stage = Stage(sample.transition)
@@ -132,14 +134,14 @@ struct TransitionTests {
     #expect(marquee[4][15] == " ")
   }
 
-  @Test("The zipper opens bottom first, tiles bloom in two sets and bands alternate")
+  @Test("The zipper opens bottom first, tiles checker in two sets and bands alternate")
   func maskedRegions() {
     let zipper = Stage(AnyTransition(.zipper)).insertion(at: 240)
     #expect(zipper[7][15] == "H")
     #expect(zipper[0][15] == " ")
     #expect(zipper[7][28] == " ")
 
-    let checker = Stage(AnyTransition(.checkerBloom)).insertion(at: 200)
+    let checker = Stage(AnyTransition(.checker)).insertion(at: 200)
     #expect(checker[1][3] == "B")
     #expect(checker[1][9] == " ")
     #expect(checker[1][15] == "B")
@@ -153,8 +155,8 @@ struct TransitionTests {
 
   @Test("The ink contour is stable for one seed and changes for another")
   func seeds() {
-    func ink(_ seed: UInt64) -> [[Character]] {
-      Stage(AnyTransition(InkSpillTransition(seed: seed))).insertion(at: 320)
+    func ink(_ seed: UInt32) -> [[Character]] {
+      Stage(AnyTransition(.inkSpill(seed: seed))).insertion(at: 320)
     }
     let first = ink(7)
     #expect(first == ink(7))

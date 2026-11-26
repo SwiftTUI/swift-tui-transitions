@@ -1,56 +1,88 @@
 # SwiftTUI Transitions
 
-Ten insertion and removal effects for SwiftTUI views. Each one works with `.transition(_:)` and the animation you choose. The package uses Swift 6.4 and the public SwiftTUI API introduced in 0.24.0.
-
-## Run the gallery
-
-```sh
-swift run transition-gallery
-```
-
-Use **←** and **→** to browse. Each selection plays its entrance. Press **Space** to remove or insert the panel and **q** to quit. To open one directly, run `swift run transition-gallery page-peel`. The `--help` output lists all ten names.
-
-![Page peel opening and closing the departure board in the terminal gallery](Media/page-peel.gif)
-
-| Transition | On insertion | Terminal recording |
-| --- | --- | --- |
-| `.crtPower` | Opens a phosphor scanline across the middle, then expands it vertically. | [▶ CRT power](Media/crt-power.gif) |
-| `.clockWipe` | Reveals a clockwise sector starting at twelve o’clock. | [▶ Clock wipe](Media/clock-wipe.gif) |
-| `.pagePeel` | Lifts a two-tone fold diagonally from the upper-right corner. | [▶ Page peel](Media/page-peel.gif) |
-| `.zipper` | Opens interlocking teeth from a central seam, starting at the bottom. | [▶ Zipper](Media/zipper.gif) |
-| `.checkerBloom` | Expands a five-by-three checkerboard of tiles from their centers in two waves. | [▶ Checker bloom](Media/checker-bloom.gif) |
-| `.serpentineWipe` | Sweeps across four horizontal bands in alternating directions. | [▶ Serpentine wipe](Media/serpentine-wipe.gif) |
-| `.inkSpill` | Spreads a seeded, irregular ink pool from the center. | [▶ Ink spill](Media/ink-spill.gif) |
-| `.marqueeTrace` | Traces a bright perimeter before crossfading the outline into the content. | [▶ Marquee trace](Media/marquee-trace.gif) |
-| `.paperFeed` | Advances the content upward through a clipped window in four mechanical bursts. | [▶ Paper feed](Media/paper-feed.gif) |
-| `.cornerDock` | Docks from the lower right and settles horizontally after a one-cell overshoot. | [▶ Corner dock](Media/corner-dock.gif) |
+View transitions for terminal UIs written with SwiftTUI.
 
 ## Use a transition
 
-Import `SwiftTUITransitions` alongside `SwiftTUI`. Apply the transition to the view inside a conditional, then animate the state change.
+Apply these custom transitions to SwiftTUI views just as you would apply transitions in SwiftUI.
+
+1. Apply the transition to a conditionally displayed view.
+2. Mark the state change that triggers the display change as animated.
 
 ```swift
 import SwiftTUI
 import SwiftTUITransitions
 
-struct ClockPreview: View {
-  @State private var showing = false
+struct ClockWipePreviewView: View {
+  @State private var isVisible = false
 
   var body: some View {
     VStack {
-      Button("Toggle departures") {
-        withAnimation(.linear(duration: .milliseconds(700))) {
-          showing.toggle()
-        }
+      if isVisible {
+        Text("What time is it?")
+          .padding(1)
+          .background(.gray)
+          .transition(.clockWipe)
       }
-      if showing {
-        Text("Northbound departures").transition(.clockWipe)
+      Button("Toggle departures") {
+        isVisible.toggle()
       }
     }
+    .animation(.easeInOut, value: isVisible)
   }
 }
 ```
 
-Use `InkSpillTransition(seed: 7)` to choose a repeatable contour, `CRTPowerTransition(phosphor: .green)` to tint the scanline, or `MarqueeTraceTransition(ink: .yellow)` to color the perimeter. A shape reveal scales to the view’s bounds. Paper feed travels eight rows and corner dock travels seven columns and four rows. Both clip their motion to the panel.
+## Transitions
 
-Run `swift test` to check these effects on a rendered panel at fixed instants during insertion and removal.
+| Transition | On insertion | Options | Recording |
+| --- | --- | --- | --- |
+| `.blinds` | Slats open together, a few steps at a time. | `from:`, `size:` | |
+| `.checker` | A five-by-three checkerboard of tiles grows from the tile centers in two waves. | | [▶](Media/checker-checker.gif) |
+| `.clockWipe` | A sector sweeps clockwise from twelve o’clock. | | [▶](Media/clock-wipe.gif) |
+| `.coalesce` | The view starts as a blank field, and its characters appear one by one. | `seed:`, `paper:` | |
+| `.cornerDock` | The view docks from the lower right and settles after a one-cell overshoot. | | [▶](Media/corner-dock.gif) |
+| `.crossfade` | The view blends with the content beneath it. | | [▶](Media/crossfade.gif) |
+| `.crtPower` | A scanline opens across the middle, then expands vertically. | `phosphor:` | [▶](Media/crt-power.gif) |
+| `.decode` | Each column resolves behind its own falling front of bright code. | `from:`, `seed:` | |
+| `.dissolve` | Cells appear one by one in a scattered order. | `seed:` | |
+| `.explode` | Scattered fragments converge into the view. A removal blasts it apart. | `force:`, `variance:`, `seed:` | [▶](Media/explode.gif) |
+| `.genie` | The view pours out of a small opening on one of its edges, and its curved sides straighten, like a window that leaves the macOS Dock. | `from:`, `anchor:` | |
+| `.glitch` | Tinted rows snap into line as a corrupted signal settles. | `seed:` | |
+| `.inkSpill` | An irregular pool spreads from the center. | `seed:` | [▶](Media/ink-spill.gif) |
+| `.iris` | A round opening grows from the center of the view or from a cell. | `at:` | |
+| `.marqueeTrace` | A line traces the outline, then the view fades in. | `ink:` | [▶](Media/marquee-trace.gif) |
+| `.pagePeel` | A two-tone fold travels diagonally from the upper-right corner. | | [▶](Media/page-peel.gif) |
+| `.paperFeed` | Four short advances feed the view upward into place. | | [▶](Media/paper-feed.gif) |
+| `.scramble` | Flickering symbols and digits settle into the original text. | `seed:` | [▶](Media/scramble.gif) |
+| `.serpentineWipe` | Four horizontal bands open in alternating directions. | | [▶](Media/serpentine-wipe.gif) |
+| `.shade` | Each cell builds up through light, medium and dark shaded blocks. | `seed:` | |
+| `.slideIn` | The view travels in from an edge or corner of the enclosing viewport. | `from:` | |
+| `.suck` | The view spreads out of a point on one of its edges, and its farthest corners arrive last, like a window that leaves the macOS Dock with the hidden Suck effect. | `from:`, `anchor:` | |
+| `.typewriter` | Cells appear in reading order. | | |
+| `.unfold` | The view opens from its middle row and carries its top and bottom rows on the opening edges. | | [▶](Media/unfold.gif) |
+| `.wave` | A glowing, rippling front crosses the view. | `from:` | |
+| `.wipe` | Rows, columns or diagonal steps appear one at a time. | `from:` | |
+| `.zipper` | Interlocking teeth open along a central seam, starting at the bottom. | | [▶](Media/zipper.gif) |
+
+**Origins.** A `from:` option takes a `TransitionOrigin`: `.top`, `.bottom`, `.left`, `.right` or one of the four corners. The transition starts there and travels to the opposite side. A corner produces a diagonal. For `.genie` the origin is the edge that holds the opening, and a corner selects the top or bottom edge with the opening at that corner. Its `anchor:` option places the opening anywhere along the edge, from `0` at the left or top end to `1` at the right or bottom end. For `.suck` the origin and the `anchor:` option name a point on the edge in the same way, and a corner is that corner of the view.
+
+**Seeds.** A `seed:` option selects the random pattern. The same seed always produces the same frames.
+
+**Content beneath the view.** A cell that a transition hides shows whatever is drawn beneath the view. Crossfade and Shade also read those cells and blend with them, so they suit a view that covers other content, such as the top view of a `ZStack`.
+
+**Reduced motion.** SwiftTUI plays no transition when `accessibilityReduceMotion` is set. The view appears and disappears at once.
+
+## Run the gallery
+
+```sh
+swift build -c release
+.build/release/transition-gallery
+```
+
+The gallery lists every transition and shows the selected one on a stage. Each transition is applied, on its own, to the same departure board in front of the same station notice.
+
+- Press **↑** or **↓** to choose a transition, or click its name. The gallery plays the insertion.
+- Press **Space** or click the stage to remove the board, and again to insert it.
+- Press **q** to quit.
+

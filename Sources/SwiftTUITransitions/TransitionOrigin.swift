@@ -4,8 +4,9 @@ import SwiftTUIViews
 ///
 /// Pass an origin to a transition that travels across the view, such as
 /// ``WipeTransition``, ``BlindsTransition``, ``WaveTransition``, ``SlideInTransition``,
-/// ``DecodeTransition``, ``GenieTransition`` or ``SuckTransition``. An insertion starts at the
-/// origin and moves toward the opposite side. A removal returns to the origin.
+/// ``SlamTransition``, ``DecodeTransition``, ``GenieTransition`` or ``SuckTransition``. An
+/// insertion starts at the origin and moves toward the opposite side. A removal returns to
+/// the origin.
 ///
 /// ```swift
 /// Text("Saved").transition(.wipe(from: .left))
@@ -14,7 +15,9 @@ import SwiftTUIViews
 /// A corner produces a diagonal. Terminal cells are about twice as tall as they are wide, so
 /// a diagonal advances one step for each column and two steps for each row.
 /// ``GenieTransition`` and ``SuckTransition`` have no diagonal. They read a corner as the top
-/// or bottom edge, with the opening or the point at that corner.
+/// or bottom edge, with the opening or the point at that corner. ``FlipTransition`` reads an
+/// origin as the edge of the view that is nearest to the viewer, and a corner as the left or
+/// right edge.
 public enum TransitionOrigin: Sendable {
   /// The top edge. The transition travels downward.
   case top

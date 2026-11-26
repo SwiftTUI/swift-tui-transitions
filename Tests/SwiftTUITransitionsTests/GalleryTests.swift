@@ -10,7 +10,7 @@ struct GalleryTests {
   private typealias Terminal = RunLoopTestHarness<GalleryScreen>
 
   private func gallery(
-    _ initial: GalleryTransition, size: CellSize = .init(width: 90, height: 32),
+    _ initial: GalleryTransition, size: CellSize = .init(width: 90, height: 38),
     duration: Duration = .milliseconds(1050)
   ) throws -> Terminal {
     try RunLoopTestHarness(size: size) { GalleryScreen(initial: initial, duration: duration) }
@@ -43,7 +43,7 @@ struct GalleryTests {
       #expect(terminal.lines.contains { $0.contains(entry.title) }, "\(entry.title) is listed")
     }
     #expect(terminal.lines.contains { $0.contains("▸ Clock wipe") })
-    #expect(terminal.lines.contains { $0.contains("3 of 27") })
+    #expect(terminal.lines.contains { $0.contains("3 of 32") })
     #expect(terminal.lines.contains { $0.contains(GalleryTransition.clockWipe.summary) })
     #expect(terminal.lines.contains { $0.contains(".transition(.clockWipe)") })
   }
@@ -98,7 +98,7 @@ struct GalleryTests {
     defer { terminal.shutdown() }
     try terminal.advance(by: .milliseconds(1200))
     try terminal.press(KeyPress(.arrowDown))
-    #expect(terminal.lines.contains { $0.contains("▸ Checker checker") })
+    #expect(terminal.lines.contains { $0.contains("▸ Checker") })
     #expect(terminal.lines.contains { $0.contains(".transition(.checker)") })
     #expect(!showsBoard(terminal))
     try terminal.advance(by: .milliseconds(1200))
@@ -107,7 +107,7 @@ struct GalleryTests {
     try terminal.press(KeyPress(.arrowUp))
     try terminal.press(KeyPress(.arrowUp))
     #expect(terminal.lines.contains { $0.contains("▸ Zipper") })
-    #expect(terminal.lines.contains { $0.contains("27 of 27") })
+    #expect(terminal.lines.contains { $0.contains("32 of 32") })
 
     try click("Marquee trace", in: terminal)
     #expect(terminal.lines.contains { $0.contains("▸ Marquee trace") })

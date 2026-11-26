@@ -47,6 +47,7 @@ struct ClockWipePreviewView: View {
 | `.decode` | Each column resolves behind its own falling front of bright code. | `from:`, `seed:` | |
 | `.dissolve` | Cells appear one by one in a scattered order. | `seed:` | |
 | `.explode` | Scattered fragments converge into the view. A removal blasts it apart. | `force:`, `variance:`, `seed:` | [▶](Media/explode.gif) |
+| `.flip` | The view turns to face the viewer like a card, drawn in perspective, and rocks to rest. | `from:` | |
 | `.genie` | The view pours out of a small opening on one of its edges, and its curved sides straighten, like a window that leaves the macOS Dock. | `from:`, `anchor:` | |
 | `.glitch` | Tinted rows snap into line as a corrupted signal settles. | `seed:` | |
 | `.inkSpill` | An irregular pool spreads from the center. | `seed:` | [▶](Media/ink-spill.gif) |
@@ -57,19 +58,23 @@ struct ClockWipePreviewView: View {
 | `.scramble` | Flickering symbols and digits settle into the original text. | `seed:` | [▶](Media/scramble.gif) |
 | `.serpentineWipe` | Four horizontal bands open in alternating directions. | | [▶](Media/serpentine-wipe.gif) |
 | `.shade` | Each cell builds up through light, medium and dark shaded blocks. | `seed:` | |
+| `.shatter` | Shards fly together like the pieces of a broken pane of glass. A removal cracks the view and scatters it. | `shards:`, `seed:` | |
+| `.shockwave` | A ring bursts from the center, reveals the view inside it and ripples through the content around it. | `reach:` | |
+| `.slam` | The view drops in from an edge of the enclosing viewport, and the content beneath it shakes when it lands. | `from:` | |
 | `.slideIn` | The view travels in from an edge or corner of the enclosing viewport. | `from:` | |
 | `.suck` | The view spreads out of a point on one of its edges, and its farthest corners arrive last, like a window that leaves the macOS Dock with the hidden Suck effect. | `from:`, `anchor:` | |
 | `.typewriter` | Cells appear in reading order. | | |
 | `.unfold` | The view opens from its middle row and carries its top and bottom rows on the opening edges. | | [▶](Media/unfold.gif) |
+| `.warp` | Stars streak outward from the center in Braille dots, then the view opens in a white flash. | `seed:` | |
 | `.wave` | A glowing, rippling front crosses the view. | `from:` | |
 | `.wipe` | Rows, columns or diagonal steps appear one at a time. | `from:` | |
 | `.zipper` | Interlocking teeth open along a central seam, starting at the bottom. | | [▶](Media/zipper.gif) |
 
-**Origins.** A `from:` option takes a `TransitionOrigin`: `.top`, `.bottom`, `.left`, `.right` or one of the four corners. The transition starts there and travels to the opposite side. A corner produces a diagonal. For `.genie` the origin is the edge that holds the opening, and a corner selects the top or bottom edge with the opening at that corner. Its `anchor:` option places the opening anywhere along the edge, from `0` at the left or top end to `1` at the right or bottom end. For `.suck` the origin and the `anchor:` option name a point on the edge in the same way, and a corner is that corner of the view.
+**Origins.** A `from:` option takes a `TransitionOrigin`: `.top`, `.bottom`, `.left`, `.right` or one of the four corners. The transition starts there and travels to the opposite side. A corner produces a diagonal. For `.genie` the origin is the edge that holds the opening, and a corner selects the top or bottom edge with the opening at that corner. Its `anchor:` option places the opening anywhere along the edge, from `0` at the left or top end to `1` at the right or bottom end. For `.suck` the origin and the `anchor:` option name a point on the edge in the same way, and a corner is that corner of the view. For `.slam` the origin is the side of the viewport from which the view falls. For `.flip` the origin is the edge of the view that is nearest to the viewer while the view turns, and a corner selects the left or right edge.
 
 **Seeds.** A `seed:` option selects the random pattern. The same seed always produces the same frames.
 
-**Content beneath the view.** A cell that a transition hides shows whatever is drawn beneath the view. Crossfade and Shade also read those cells and blend with them, so they suit a view that covers other content, such as the top view of a `ZStack`.
+**Content beneath the view.** A cell that a transition hides shows whatever is drawn beneath the view. Crossfade and Shade also read those cells and blend with them, so they suit a view that covers other content, such as the top view of a `ZStack`. Shockwave and Slam go further and move that content while they run, as far as the edge of the enclosing viewport: Shockwave ripples it, and Slam shakes it. The content is back in place when the transition ends.
 
 **Reduced motion.** SwiftTUI plays no transition when `accessibilityReduceMotion` is set. The view appears and disappears at once.
 

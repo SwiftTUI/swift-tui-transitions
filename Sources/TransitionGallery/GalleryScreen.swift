@@ -31,6 +31,11 @@ enum GalleryCurve: String, CaseIterable, Sendable {
 /// stage removes the board and inserts it again. A slider and a picker below the stage set
 /// the duration and the timing curve of the next insertion or removal.
 ///
+/// A new selection doesn't replace the board at once. The board on the stage leaves with
+/// the transition of its own entry, and the lines that describe that entry fade out with it.
+/// Then the board of the new selection enters with its transition, and its lines fade in.
+/// A board that the user has removed has nothing to play, so the new one enters at once.
+///
 /// The screen fills the terminal. The stage takes the space that the other parts leave, so a
 /// transition that draws beyond the board has more room in a larger terminal, and the list
 /// scrolls inside the height of the column beside it.
@@ -54,8 +59,20 @@ struct GalleryScreen: View {
     case duration, curve
   }
 
+  /// The entry that is selected in the list.
   @State private var selection: GalleryTransition
+  /// The entry that the stage and the lines above it show. It follows the selection once
+  /// the board of the entry before it has left.
+  @State private var presented: GalleryTransition
+  /// Whether the board is on the stage, and whether the lines that describe the entry show.
   @State private var shown = false
+  @State private var described = false
+  /// Whether the presented entry is leaving for the selection.
+  @State private var isSwitching = false
+  /// Whether a removal that the user asked for is still running, and the number of such
+  /// removals, which tells the completion of the latest one from an earlier one.
+  @State private var isLeaving = false
+  @State private var removals = 0
   @State private var seconds: Double
   @State private var curve: GalleryCurve
   /// The first row of the list that shows. It is `nil` until the list has been scrolled,
@@ -73,9 +90,11 @@ struct GalleryScreen: View {
   ///   - duration: How long each insertion and removal takes at first.
   ///   - curve: The timing curve that each insertion and removal follows at first.
   init(
-    initial: GalleryTransition, duration: Duration = .seconds(1), curve: GalleryCurve = .linear
+    initial: GalleryTransition, duration: Duration = .milliseconds(500),
+    curve: GalleryCurve = .linear
   ) {
     _selection = State(initialValue: initial)
+    _presented = State(initialValue: initial)
     _seconds = State(
       initialValue: Double(duration.components.seconds)
         + Double(duration.components.attoseconds) / 1e18)
@@ -98,11 +117,7 @@ struct GalleryScreen: View {
       HStack(alignment: .top, spacing: 2) {
         if showsList { list }
         VStack(alignment: .leading, spacing: 1) {
-          VStack(alignment: .leading, spacing: 0) {
-            Text(selection.title).bold().foregroundStyle(gold)
-            Text(selection.summary).lineLimit(1)
-            Text(selection.code).foregroundStyle(aqua)
-          }
+          description
           stage
           controls
         }
@@ -114,6 +129,9 @@ struct GalleryScreen: View {
     .padding(.horizontal, 1)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .defaultFocus($focus, .duration)
+    .onAppear { enter() }
+    // The stage takes a new entry while it is empty, and then plays the entry in.
+    .onChange(of: presented) { enter() }
     // A click on the list gives the focus to its scroll view. The focus goes back to the
     // control that had it, so that the arrows always adjust one of the two.
     .onChange(of: focus) { _, focused in
@@ -211,6 +229,9 @@ struct GalleryScreen: View {
     }
     .frame(width: listWidth, height: listHeight, alignment: .topLeading)
     .coordinateSpace(.named(Self.listSpace))
+    // A new selection starts the animation that plays the board out. The list is not part
+    // of it: its mark and its scrolling follow the keys at once.
+    .transaction { $0.disablesAnimations = true }
   }
 
   /// The duration and the timing curve. The focused one takes the left and right arrows, and
@@ -241,6 +262,22 @@ struct GalleryScreen: View {
     return max(4, min(steps + 1, stageWidth - controlLabelWidth - 8))
   }
 
+  /// The lines that describe the presented entry. They fade in and out with the board when
+  /// the selection changes, and they keep their three rows while they are away.
+  private var description: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      if described {
+        VStack(alignment: .leading, spacing: 0) {
+          Text(presented.title).bold().foregroundStyle(gold)
+          Text(presented.summary).lineLimit(1)
+          Text(presented.code).foregroundStyle(aqua)
+        }
+        .transition(.opacity)
+      }
+    }
+    .frame(width: stageWidth, height: 3, alignment: .topLeading)
+  }
+
   /// The stage. Both the notice and the board are in its middle, and the board covers the
   /// text of the notice.
   private var stage: some View {
@@ -249,21 +286,50 @@ struct GalleryScreen: View {
       StationNotice(width: stageWidth, height: stageHeight, board: board)
       if shown {
         DepartureBoard(width: board.width, height: board.height)
-          .transition(selection.transition)
+          .transition(presented.transition)
       }
     }
     .frame(width: stageWidth, height: stageHeight)
     .clipped()
     .onTapGesture { toggle() }
-    // Each selection gets a new stage, which plays the insertion as soon as it appears.
-    .onAppear { withAnimation(animation) { shown = true } }
-    .id(selection)
   }
 
   // MARK: Actions
 
+  /// Removes the board, or inserts it again. The lines that describe the entry stay.
   private func toggle() {
-    withAnimation(animation) { shown.toggle() }
+    // A board that is leaving for the next entry is not the user's to bring back.
+    guard !isSwitching else { return }
+    removals += 1
+    if shown {
+      let removal = removals
+      isLeaving = true
+      withAnimation(animation) {
+        shown = false
+      } completion: {
+        if removal == removals { isLeaving = false }
+      }
+    } else {
+      isLeaving = false
+      withAnimation(animation) { shown = true }
+    }
+  }
+
+  /// Plays the presented entry in: its board with its transition, and its lines with a fade.
+  private func enter() {
+    withAnimation(animation) {
+      shown = true
+      described = true
+    }
+  }
+
+  /// Gives the empty stage to the selection.
+  private func present() {
+    isSwitching = false
+    isLeaving = false
+    removals += 1
+    // A selection that has come back to the presented entry plays that entry in again.
+    if presented == selection { enter() } else { presented = selection }
   }
 
   private func browse(_ step: Int) {
@@ -273,12 +339,30 @@ struct GalleryScreen: View {
 
   private func select(_ entry: GalleryTransition) {
     guard entry != selection else { return }
-    shown = false
     selection = entry
     // Scroll the list just far enough to show the new selection.
     let row = GalleryTransition.allCases.firstIndex(of: entry) ?? 0
     let top = visibleListTop
     listTop = row < top ? row : max(top, row - listHeight + 1)
+
+    // An entry that is already leaving ends with the newest selection.
+    guard !isSwitching else { return }
+    if shown || isLeaving {
+      // The board leaves with its own transition, or goes on leaving, and its lines fade.
+      // The stage is given to the selection when both have gone.
+      isSwitching = true
+      withAnimation(animation) {
+        shown = false
+        described = false
+      } completion: {
+        present()
+      }
+    } else {
+      // The user has removed the board. Nothing is left to play out, so the lines leave at
+      // once too.
+      described = false
+      present()
+    }
   }
 }
 

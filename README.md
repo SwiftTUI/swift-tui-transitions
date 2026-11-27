@@ -87,8 +87,8 @@ swift build -c release
 
 The gallery lists every transition and shows the selected one on a stage. Each transition is applied, on its own, to the same departure board in front of the same station notice. The gallery fills the terminal: the stage takes the space that the other parts leave, with the board in its middle, so a transition that draws beyond the board has more room in a larger terminal.
 
-- Press **↑** or **↓** to choose a transition, or click its name. The gallery plays the insertion. The list scrolls when it is longer than the page: it follows the selection, and the wheel moves it.
+- Press **↑** or **↓** to choose a transition, or click its name. The board on the stage leaves with the transition of its own entry, and then the board of the new selection enters with its transition. The lines that describe each entry fade out and in with its board. A board that you have removed has nothing to play out, so the new one enters at once. The list scrolls when it is longer than the page: it follows the selection, and the wheel moves it.
 - Press **Space** or click the stage to remove the board, and again to insert it.
-- Use the slider and the picker below the stage to set how long the next insertion or removal takes, from 0.2 to 3 seconds, and which timing curve it follows: `linear`, `easeIn`, `easeOut`, `easeInOut` or `spring`. Press **←** or **→** to adjust the control that has the focus, and **Tab** to move to the other one. You can also click a curve, and click or drag on the slider.
+- Use the slider and the picker below the stage to set how long the next insertion or removal takes, from 0.2 to 3 seconds, and which timing curve it follows. The gallery starts at half a second and `linear`. The curves are `linear`, `easeIn`, `easeOut`, `easeInOut` and `spring`. Press **←** or **→** to adjust the control that has the focus, and **Tab** to move to the other one. You can also click a curve, and click or drag on the slider.
 - Press **q** to quit.
 

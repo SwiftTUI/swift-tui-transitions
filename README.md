@@ -85,9 +85,10 @@ swift build -c release
 .build/release/transition-gallery
 ```
 
-The gallery lists every transition and shows the selected one on a stage. Each transition is applied, on its own, to the same departure board in front of the same station notice.
+The gallery lists every transition and shows the selected one on a stage. Each transition is applied, on its own, to the same departure board in front of the same station notice. The gallery fills the terminal: the stage takes the space that the other parts leave, with the board in its middle, so a transition that draws beyond the board has more room in a larger terminal.
 
-- Press **↑** or **↓** to choose a transition, or click its name. The gallery plays the insertion.
+- Press **↑** or **↓** to choose a transition, or click its name. The gallery plays the insertion. The list scrolls when it is longer than the page: it follows the selection, and the wheel moves it.
 - Press **Space** or click the stage to remove the board, and again to insert it.
+- Use the slider and the picker below the stage to set how long the next insertion or removal takes, from 0.2 to 3 seconds, and which timing curve it follows: `linear`, `easeIn`, `easeOut`, `easeInOut` or `spring`. Press **←** or **→** to adjust the control that has the focus, and **Tab** to move to the other one. You can also click a curve, and click or drag on the slider.
 - Press **q** to quit.
 

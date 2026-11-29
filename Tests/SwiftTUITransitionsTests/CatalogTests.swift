@@ -75,11 +75,12 @@ struct CatalogTests {
     let package = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .deletingLastPathComponent()
     let directory = package.appending(path: "Sources/SwiftTUITransitions")
-    let files = try FileManager.default.contentsOfDirectory(atPath: directory.path()).sorted()
+    let files = try FileManager.default.contentsOfDirectory(atPath: directory.path())
+      .filter { $0 != "SwiftTUITransitions.docc" }.sorted()
     let transitions = files.filter { $0.hasSuffix("Transition.swift") }
       .map { String($0.dropLast(".swift".count)) }
 
-    // The directory is flat. Besides the transitions it holds two files of shared code.
+    // The Swift sources are flat. Two files contain shared code.
     #expect(
       Set(files).subtracting(transitions.map { $0 + ".swift" })
         == ["Support.swift", "TransitionOrigin.swift"])

@@ -47,7 +47,7 @@ Run `swift run -c release transition-gallery` from this package. Use ↑/↓ to 
 | `.inkSpill`<br>An irregular pool spreads from the center to reveal the view. | ![The departure board spreading like a blot of ink](Media/ink-spill.gif) |
 | `.iris`<br>A circular opening grows or shrinks around a point. | ![A circular opening in the middle of the board](Media/iris.gif) |
 | `.marqueeTrace`<br>A line traces the border, then the view fades in. | ![A gold line tracing the departure board](Media/marquee-trace.gif) |
-| `.pagePeel`<br>A two-tone fold travels diagonally from the upper-right corner. | ![A corner of the departure board peeling back](Media/page-peel.gif) |
+| `.pagePeel`<br>A two-tone fold travels diagonally from the upper-right corner. | ![A corner of the departure board peeling back](Media/page-peel-preview.gif) |
 | `.paperFeed`<br>Four short upward advances feed the view into place. | ![The board advancing like paper in a printer](Media/paper-feed.gif) |
 | `.scramble`<br>Flickering symbols and digits settle into legible text. | ![Scrambled symbols resolving into station names](Media/scramble.gif) |
 | `.serpentineWipe`<br>Four horizontal bands sweep in alternating directions. | ![Alternating bands wiping across the board](Media/serpentine-wipe.gif) |

@@ -1,5 +1,9 @@
 # SwiftTUI Transitions
 
+Solidly fancy drop-in view transitions for SwiftTUI apps. Made with SwiftTUI's custom transition and animation APIs to add small moments of delight to your apps.
+
+## Usage
+
 Add the `SwiftTUITransitions` product to your SwiftTUI target to animate views as they appear and disappear. Apply `.transition` to a conditional view and animate the state change that inserts or removes it.
 
 ```swift

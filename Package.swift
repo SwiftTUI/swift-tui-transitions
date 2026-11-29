@@ -9,7 +9,8 @@ let package = Package(
     .executable(name: "transition-gallery", targets: ["TransitionGallery"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", from: "0.25.2")
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", from: "0.25.2"),
+    .package(url: "https://github.com/swiftlang/swift-docc-plugin.git", from: "1.5.0"),
   ],
   targets: [
     .target(

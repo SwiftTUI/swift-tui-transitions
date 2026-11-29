@@ -1,94 +1,65 @@
 # SwiftTUI Transitions
 
-View transitions for terminal UIs written with SwiftTUI.
-
-## Use a transition
-
-Apply these custom transitions to SwiftTUI views just as you would apply transitions in SwiftUI.
-
-1. Apply the transition to a conditionally displayed view.
-2. Mark the state change that triggers the display change as animated.
+Add the `SwiftTUITransitions` product to your SwiftTUI target to animate views as they appear and disappear. Apply `.transition` to a conditional view and animate the state change that inserts or removes it.
 
 ```swift
 import SwiftTUI
 import SwiftTUITransitions
 
-struct ClockWipePreviewView: View {
-  @State private var isVisible = false
+struct Departures: View {
+  @State private var showingBoard = false
 
   var body: some View {
     VStack {
-      if isVisible {
-        Text("What time is it?")
+      Button(showingBoard ? "Hide departures" : "Show departures") {
+        withAnimation(.easeInOut) { showingBoard.toggle() }
+      }
+      if showingBoard {
+        Text("21:18   Observatory")
           .padding(1)
-          .background(.gray)
+          .background(.blue)
           .transition(.clockWipe)
       }
-      Button("Toggle departures") {
-        isVisible.toggle()
-      }
     }
-    .animation(.easeInOut, value: isVisible)
   }
 }
 ```
 
+Run `swift run -c release transition-gallery` from this package. Use ↑/↓ to browse and Space to remove or reinsert the departure board.
+
 ## Transitions
 
-| Transition | On insertion | Options | Recording |
-| --- | --- | --- | --- |
-| `.blinds` | Slats open together, a few steps at a time. | `from:`, `size:` | |
-| `.checker` | A five-by-three checkerboard of tiles grows from the tile centers in two waves. | | [▶](Media/checker-checker.gif) |
-| `.clockWipe` | A sector sweeps clockwise from twelve o’clock. | | [▶](Media/clock-wipe.gif) |
-| `.coalesce` | The view starts as a blank field, and its characters appear one by one. | `seed:`, `paper:` | |
-| `.cornerDock` | The view docks from the lower right and settles after a one-cell overshoot. | | [▶](Media/corner-dock.gif) |
-| `.crossfade` | The view blends with the content beneath it. | | [▶](Media/crossfade.gif) |
-| `.crtPower` | A scanline opens across the middle, then expands vertically. | `phosphor:` | [▶](Media/crt-power.gif) |
-| `.decode` | Each column resolves behind its own falling front of bright code. | `from:`, `seed:` | |
-| `.dissolve` | Cells appear one by one in a scattered order. | `seed:` | |
-| `.explode` | Scattered fragments converge into the view. A removal blasts it apart. | `force:`, `variance:`, `seed:` | [▶](Media/explode.gif) |
-| `.flip` | The view turns to face the viewer like a card, drawn in perspective, and rocks to rest. | `from:` | |
-| `.genie` | The view pours out of a small opening on one of its edges, and its curved sides straighten, like a window that leaves the macOS Dock. | `from:`, `anchor:` | |
-| `.glitch` | Tinted rows snap into line as a corrupted signal settles. | `seed:` | |
-| `.inkSpill` | An irregular pool spreads from the center. | `seed:` | [▶](Media/ink-spill.gif) |
-| `.iris` | A round opening grows from the center of the view or from a cell. | `at:` | |
-| `.marqueeTrace` | A line traces the outline, then the view fades in. | `ink:` | [▶](Media/marquee-trace.gif) |
-| `.pagePeel` | A two-tone fold travels diagonally from the upper-right corner. | | [▶](Media/page-peel.gif) |
-| `.paperFeed` | Four short advances feed the view upward into place. | | [▶](Media/paper-feed.gif) |
-| `.scramble` | Flickering symbols and digits settle into the original text. | `seed:` | [▶](Media/scramble.gif) |
-| `.serpentineWipe` | Four horizontal bands open in alternating directions. | | [▶](Media/serpentine-wipe.gif) |
-| `.shade` | Each cell builds up through light, medium and dark shaded blocks. | `seed:` | |
-| `.shatter` | Shards fly together like the pieces of a broken pane of glass. A removal cracks the view and scatters it. | `shards:`, `seed:` | |
-| `.shockwave` | A ring bursts from the center, reveals the view inside it and ripples through the content around it. | `reach:` | |
-| `.slam` | The view drops in from an edge of the enclosing viewport, and the content beneath it shakes when it lands. | `from:` | |
-| `.slideIn` | The view travels in from an edge or corner of the enclosing viewport. | `from:` | |
-| `.suck` | The view spreads out of a point on one of its edges, and its farthest corners arrive last, like a window that leaves the macOS Dock with the hidden Suck effect. | `from:`, `anchor:` | |
-| `.typewriter` | Cells appear in reading order. | | |
-| `.unfold` | The view opens from its middle row and carries its top and bottom rows on the opening edges. | | [▶](Media/unfold.gif) |
-| `.warp` | Stars streak outward from the center in Braille dots, then the view opens in a white flash. | `seed:` | |
-| `.wave` | A glowing, rippling front crosses the view. | `from:` | |
-| `.wipe` | Rows, columns or diagonal steps appear one at a time. | `from:` | |
-| `.zipper` | Interlocking teeth open along a central seam, starting at the bottom. | | [▶](Media/zipper.gif) |
-
-**Origins.** A `from:` option takes a `TransitionOrigin`: `.top`, `.bottom`, `.left`, `.right` or one of the four corners. The transition starts there and travels to the opposite side. A corner produces a diagonal. For `.genie` the origin is the edge that holds the opening, and a corner selects the top or bottom edge with the opening at that corner. Its `anchor:` option places the opening anywhere along the edge, from `0` at the left or top end to `1` at the right or bottom end. For `.suck` the origin and the `anchor:` option name a point on the edge in the same way, and a corner is that corner of the view. For `.slam` the origin is the side of the viewport from which the view falls. For `.flip` the origin is the edge of the view that is nearest to the viewer while the view turns, and a corner selects the left or right edge.
-
-**Seeds.** A `seed:` option selects the random pattern. The same seed always produces the same frames.
-
-**Content beneath the view.** A cell that a transition hides shows whatever is drawn beneath the view. Crossfade and Shade also read those cells and blend with them, so they suit a view that covers other content, such as the top view of a `ZStack`. Shockwave and Slam go further and move that content while they run, as far as the edge of the enclosing viewport: Shockwave ripples it, and Slam shakes it. The content is back in place when the transition ends.
-
-**Reduced motion.** SwiftTUI plays no transition when `accessibilityReduceMotion` is set. The view appears and disappears at once.
-
-## Run the gallery
-
-```sh
-swift build -c release
-.build/release/transition-gallery
-```
-
-The gallery lists every transition and shows the selected one on a stage. Each transition is applied, on its own, to the same departure board in front of the same station notice. The gallery fills the terminal: the stage takes the space that the other parts leave, with the board in its middle, so a transition that draws beyond the board has more room in a larger terminal.
-
-- Press **↑** or **↓** to choose a transition, or click its name. The board on the stage leaves with the transition of its own entry, and then the board of the new selection enters with its transition. The lines that describe each entry fade out and in with its board. A board that you have removed has nothing to play out, so the new one enters at once. The list scrolls when it is longer than the page: it follows the selection, and the wheel moves it.
-- Press **Space** or click the stage to remove the board, and again to insert it.
-- Use the slider and the picker below the stage to set how long the next insertion or removal takes, from 0.2 to 3 seconds, and which timing curve it follows. The gallery starts at half a second and `linear`. The curves are `linear`, `easeIn`, `easeOut`, `easeInOut` and `spring`. Press **←** or **→** to adjust the control that has the focus, and **Tab** to move to the other one. You can also click a curve, and click or drag on the slider.
-- Press **q** to quit.
-
+| Transition | Preview |
+| --- | --- |
+| `.blinds`<br>Parallel slats open and close in unison. | ![Horizontal slats across the departure board](Media/blinds.gif) |
+| `.checker`<br>Two sets of checkerboard tiles grow from their centers in turn. | ![Checkerboard tiles revealing the board](Media/checker.gif) |
+| `.clockWipe`<br>A sector sweeps clockwise from twelve o’clock. | ![A clockwise sweep revealing the board](Media/clock-wipe.gif) |
+| `.coalesce`<br>Characters assemble in scattered order on the view’s blank background. | ![Letters filling in a blank departure board](Media/coalesce.gif) |
+| `.cornerDock`<br>The view slides in from the lower right, overshoots by one cell and settles. | ![The board docking from a corner](Media/corner-dock.gif) |
+| `.crossfade`<br>The view blends with the content beneath it. | ![The board fading into the station notice and back](Media/crossfade.gif) |
+| `.crtPower`<br>A bright scanline stretches across the middle, then expands vertically. | ![The departure board opening from a CRT scanline](Media/crt-power.gif) |
+| `.decode`<br>A falling front of bright code resolves each column into its final text. | ![Columns of code resolving into departures](Media/decode.gif) |
+| `.dissolve`<br>Scattered cells appear or disappear individually, exposing the layer underneath. | ![The station notice showing through gaps in the board](Media/dissolve.gif) |
+| `.explode`<br>The view bursts into fragments on removal. The fragments converge on insertion. | ![The board bursting apart and reassembling](Media/explode.gif) |
+| `.flip`<br>The view pivots in perspective like a card and rocks to rest. | ![The departure board turning edge-on and back](Media/flip.gif) |
+| `.genie`<br>The view’s sides curve into a funnel as it slides through a narrow opening. | ![The board flowing through a funnel at its bottom edge](Media/genie.gif) |
+| `.glitch`<br>Rows shift sideways and change color before snapping back into alignment. | ![Tinted rows of departures slipping out of alignment](Media/glitch.gif) |
+| `.inkSpill`<br>An irregular pool spreads from the center to reveal the view. | ![The departure board spreading like a blot of ink](Media/ink-spill.gif) |
+| `.iris`<br>A circular opening grows or shrinks around a point. | ![A circular opening in the middle of the board](Media/iris.gif) |
+| `.marqueeTrace`<br>A line traces the border, then the view fades in. | ![A gold line tracing the departure board](Media/marquee-trace.gif) |
+| `.pagePeel`<br>A two-tone fold travels diagonally from the upper-right corner. | ![A corner of the departure board peeling back](Media/page-peel.gif) |
+| `.paperFeed`<br>Four short upward advances feed the view into place. | ![The board advancing like paper in a printer](Media/paper-feed.gif) |
+| `.scramble`<br>Flickering symbols and digits settle into legible text. | ![Scrambled symbols resolving into station names](Media/scramble.gif) |
+| `.serpentineWipe`<br>Four horizontal bands sweep in alternating directions. | ![Alternating bands wiping across the board](Media/serpentine-wipe.gif) |
+| `.shade`<br>Each cell passes through light, medium and dark shaded blocks. | ![Shaded blocks resolving into the departure board](Media/shade.gif) |
+| `.shatter`<br>The view breaks into glass-like shards that fly apart and reassemble. | ![Shards of the departure board scattering](Media/shatter.gif) |
+| `.shockwave`<br>An expanding ring reveals the view and ripples the content around it. | ![A shockwave passing through the station notice](Media/shockwave.gif) |
+| `.slam`<br>The view drops in from the edge of the viewport and shakes the backdrop on impact. | ![The station notice shaking as the board lands](Media/slam.gif) |
+| `.slideIn`<br>The view slides into place from an edge or corner of the viewport. | ![The departure board sliding up from below](Media/slide-in.gif) |
+| `.suck`<br>Cells flow toward a single point on an edge, with the farthest corners disappearing last. | ![The board contracting into a point on its bottom edge](Media/suck.gif) |
+| `.typewriter`<br>Cells appear one at a time in reading order. | ![Departure rows appearing from left to right](Media/typewriter.gif) |
+| `.unfold`<br>The top and bottom edges move apart from the middle row. | ![The departure board unfolding vertically](Media/unfold.gif) |
+| `.warp`<br>Stars streak outward from the center before the view opens in a flash. | ![Star trails and a flash revealing the board](Media/warp.gif) |
+| `.wave`<br>A glowing, rippling front travels across the view. | ![A luminous wave rising across the board](Media/wave.gif) |
+| `.wipe`<br>Rows, columns or diagonal steps appear in order from the chosen edge or corner. | ![Rows sweeping upward across the board](Media/wipe.gif) |
+| `.zipper`<br>Interlocking teeth open along a central seam, starting at the bottom. | ![A toothed seam opening up the middle of the board](Media/zipper.gif) |

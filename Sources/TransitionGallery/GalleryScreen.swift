@@ -462,7 +462,7 @@ private struct GalleryPickerStyle: PickerStyle {
   /// terminal.
   let isCompact: Bool
 
-  func selectionDelta(for event: KeyEvent) -> Int? {
+  func selectionDelta(for event: Key) -> Int? {
     switch event {
     case .arrowLeft: -1
     case .arrowRight: 1

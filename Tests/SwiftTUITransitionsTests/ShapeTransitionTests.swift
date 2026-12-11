@@ -60,7 +60,7 @@ private final class Stage {
     self.transition = transition.animation(.linear(duration: .milliseconds(800)))
   }
 
-  func render(_ shown: Bool, _ ms: Int) -> RenderSnapshot {
+  func render(_ shown: Bool, _ ms: Int) -> RenderResult {
     renderer.render(
       Host(shown: shown, transition: transition),
       context: ResolveContext(identity: Identity(components: ["test"])),

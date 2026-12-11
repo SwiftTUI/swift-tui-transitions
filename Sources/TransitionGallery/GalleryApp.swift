@@ -1,7 +1,7 @@
 import SwiftTUI
 
 @main
-struct GalleryApp: App {
+struct GalleryApp: App, SwiftTUICommand {
   nonisolated static let configuration = CommandConfiguration(
     commandName: "transition-gallery",
     abstract: "Browse the transitions in SwiftTUITransitions.",

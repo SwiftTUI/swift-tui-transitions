@@ -441,14 +441,15 @@ private struct GallerySliderStyle: SliderStyle {
     let width = max(2, trackWidth)
     let fraction = min(1, max(0, configuration.fractionCompleted))
     let position = Int((fraction * Double(width - 1)).rounded())
+    let showsFocus = configuration.isFocused && configuration.showsFocusEffect
     return HStack(spacing: 1) {
-      GalleryControlLabel(label: configuration.label, isFocused: configuration.focusActive)
+      GalleryControlLabel(label: configuration.label, isFocused: showsFocus)
       configuration.track {
         Text(
           String(repeating: "━", count: position) + "●"
             + String(repeating: "─", count: width - 1 - position)
         )
-        .foregroundStyle(configuration.focusActive ? gold : aqua)
+        .foregroundStyle(showsFocus ? gold : aqua)
       }
       Text(value)
     }
@@ -473,7 +474,9 @@ private struct GalleryPickerStyle: PickerStyle {
   func makeBody(configuration: PickerStyleConfiguration) -> some View {
     HStack(spacing: 1) {
       if !isCompact {
-        GalleryControlLabel(label: configuration.label, isFocused: configuration.focusActive)
+        GalleryControlLabel(
+          label: configuration.label,
+          isFocused: configuration.isFocused && configuration.showsFocusEffect)
       }
       HStack(spacing: isCompact ? 1 : 0) {
         ForEach(0..<configuration.options.count, id: \.self) { index in
@@ -482,7 +485,7 @@ private struct GalleryPickerStyle: PickerStyle {
           option.route {
             if option.isSelected {
               Text(name).bold().foregroundStyle(navy)
-                .background(configuration.focusActive ? gold : aqua)
+                .background(configuration.isFocused && configuration.showsFocusEffect ? gold : aqua)
             } else {
               Text(name).foregroundStyle(slate)
             }

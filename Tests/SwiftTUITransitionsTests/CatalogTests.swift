@@ -116,8 +116,12 @@ struct CatalogTests {
       }
 
       guard transitions.contains(type) else { continue }
-      let code = lines.filter {
-        !$0.isEmpty && !$0.hasPrefix("import ") && !$0.hasPrefix("public import ")
+      // The shortcuts open the file, after its imports. A file that needs C math imports the
+      // C library of its platform in a conditional block.
+      let code = lines.filter { line in
+        let word = line.drop { $0 == " " }
+        return !["import ", "public import ", "#if canImport(", "#elseif canImport(", "#endif"]
+          .contains { word.hasPrefix($0) } && !word.isEmpty
       }
       #expect(code.first == "extension Transition where Self == \(type) {", "\(file)")
       #expect(lines.contains { $0.hasPrefix("  public static var \(name): Self") }, "\(file)")

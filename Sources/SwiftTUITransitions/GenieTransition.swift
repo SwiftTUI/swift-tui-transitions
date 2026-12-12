@@ -1,5 +1,18 @@
-import Foundation
 public import SwiftTUIViews
+
+#if canImport(Darwin)
+  import Darwin
+#elseif canImport(Glibc)
+  import Glibc
+#elseif canImport(Android)
+  import Android
+#elseif canImport(Musl)
+  import Musl
+#elseif canImport(WASILibc)
+  import WASILibc
+#elseif canImport(ucrt)
+  import ucrt
+#endif
 
 extension Transition where Self == GenieTransition {
   /// A transition that pours the view out of a small opening in the middle of its bottom

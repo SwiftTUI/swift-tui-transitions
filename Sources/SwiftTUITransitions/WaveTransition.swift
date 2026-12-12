@@ -1,5 +1,18 @@
-import Foundation
 public import SwiftTUIViews
+
+#if canImport(Darwin)
+  import Darwin
+#elseif canImport(Glibc)
+  import Glibc
+#elseif canImport(Android)
+  import Android
+#elseif canImport(Musl)
+  import Musl
+#elseif canImport(WASILibc)
+  import WASILibc
+#elseif canImport(ucrt)
+  import ucrt
+#endif
 
 extension Transition where Self == WaveTransition {
   /// A transition that reveals the view behind a glowing, rippling front that rises from the

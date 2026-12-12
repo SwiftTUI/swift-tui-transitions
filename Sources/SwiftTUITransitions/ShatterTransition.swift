@@ -1,5 +1,18 @@
-import Foundation
 public import SwiftTUIViews
+
+#if canImport(Darwin)
+  import Darwin
+#elseif canImport(Glibc)
+  import Glibc
+#elseif canImport(Android)
+  import Android
+#elseif canImport(Musl)
+  import Musl
+#elseif canImport(WASILibc)
+  import WASILibc
+#elseif canImport(ucrt)
+  import ucrt
+#endif
 
 extension Transition where Self == ShatterTransition {
   /// A transition that assembles the view from shards that fly together like the pieces of

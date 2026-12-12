@@ -432,7 +432,7 @@ private struct GalleryControlLabel<Label: View>: View {
 ///
 /// The built-in style has a track of eight cells. This one draws a track that the gallery
 /// sizes, and the pointer follows the cells that it draws.
-private struct GallerySliderStyle: SliderStyle {
+private struct GallerySliderStyle: SliderStyle, Equatable {
   let trackWidth: Int
   /// The value as the row shows it.
   let value: String
@@ -458,7 +458,7 @@ private struct GallerySliderStyle: SliderStyle {
 
 /// A picker on one row: its name and every option, with the selected option highlighted.
 /// The left and right arrows step through the options, and a click selects one.
-private struct GalleryPickerStyle: PickerStyle {
+private struct GalleryPickerStyle: PickerStyle, Equatable {
   /// Whether the row leaves out its name and the space around each option, for a narrow
   /// terminal.
   let isCompact: Bool

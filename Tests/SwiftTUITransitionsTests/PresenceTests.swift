@@ -49,7 +49,7 @@ private struct ToggledBoard: View {
       }
     }
     .frame(width: 26, height: 8, alignment: .topLeading)
-    .environment(\.accessibilityReduceMotion, reduceMotion)
+    .environment(\.accessibilityPreferences.reduceMotion, reduceMotion)
   }
 
   private func toggle() -> KeyPressResult {

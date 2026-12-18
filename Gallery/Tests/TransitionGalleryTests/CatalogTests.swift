@@ -74,6 +74,7 @@ struct CatalogTests {
   func sourceLayout() throws {
     let package = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .deletingLastPathComponent()
+      .deletingLastPathComponent()
     let directory = package.appending(path: "Sources/SwiftTUITransitions")
     let files = try FileManager.default.contentsOfDirectory(atPath: directory.path())
       .filter { $0 != "SwiftTUITransitions.docc" }.sorted()

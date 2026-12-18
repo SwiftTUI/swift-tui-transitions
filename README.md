@@ -2,7 +2,14 @@
 
 Solidly fancy drop-in view transitions for SwiftTUI apps. Made with SwiftTUI's custom transition and animation APIs to add small moments of delight to your apps.
 
+The library uses SwiftTUI Core. The runnable gallery and its launcher integration tests
+live in the separate `Gallery` package. Run `swift test --package-path Gallery --no-parallel` to test it.
+
 ## Usage
+
+```swift
+.package(url: "https://github.com/SwiftTUI/swift-tui-transitions.git", exact: "1.0.0-alpha.1")
+```
 
 [Usage guide](https://swifttui.sh/docs/transitions/documentation/swifttuitransitions/getting-started) · [API reference](https://swifttui.sh/docs/transitions/documentation/swifttuitransitions)
 
@@ -31,7 +38,7 @@ struct Departures: View {
 }
 ```
 
-Run `swift run -c release transition-gallery` from this package. Use ↑/↓ to browse and Space to remove or reinsert the departure board.
+Run `swift run --package-path Gallery -c release transition-gallery` from this package. Use ↑/↓ to browse and Space to remove or reinsert the departure board.
 
 ## Transitions
 

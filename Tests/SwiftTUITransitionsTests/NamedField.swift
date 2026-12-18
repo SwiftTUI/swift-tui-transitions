@@ -1,4 +1,4 @@
-import SwiftTUI
+import SwiftTUIRuntime
 import Testing
 
 // Scaffolding for the tests of transitions that draw beyond the frame of a view, or that move

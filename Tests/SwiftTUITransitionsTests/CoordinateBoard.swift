@@ -1,4 +1,4 @@
-import SwiftTUI
+import SwiftTUIRuntime
 import Testing
 
 // Scaffolding for the tests of transitions that move the cells of a view. A test draws a panel

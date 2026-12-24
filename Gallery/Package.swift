@@ -7,8 +7,8 @@ let package = Package(
   products: [.executable(name: "transition-gallery", targets: ["TransitionGallery"])],
   dependencies: [
     .package(name: "swift-tui-transitions", path: ".."),
-    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.6"),
-    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.7"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui.git", exact: "1.0.0-alpha.7"),
+    .package(url: "https://github.com/SwiftTUI/swift-tui-core.git", exact: "1.0.0-alpha.8"),
   ],
   targets: [
     .executableTarget(
